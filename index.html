@@ -11,9 +11,12 @@
     font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
     background:radial-gradient(1000px 700px at 50% -10%,#1b2a5e 0%,#0a0f24 55%,#05070f 100%);
     color:#eaf2ff;min-height:100dvh;display:flex;flex-direction:column;align-items:center;
-    padding:14px 12px calc(14px + env(safe-area-inset-bottom));overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;
+    padding:14px 12px calc(14px + env(safe-area-inset-bottom));overflow-x:hidden;overflow-y:auto;touch-action:pan-y;user-select:none;-webkit-user-select:none;
+    /* Board also fits the viewport height (header + bar + D-pad), not just the width */
+    --board:min(94vw,460px,max(190px,calc(100dvh - 155px)));
   }
-  header{width:min(94vw,460px);display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+  body.touch{--board:min(94vw,460px,max(190px,calc(100dvh - 370px)))}
+  header{width:min(94vw,460px);display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;flex-wrap:wrap}
   h1{font-size:clamp(24px,6vw,34px);font-weight:900;letter-spacing:.02em;
      background:linear-gradient(90deg,#39ff9c,#22d3ee,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent;
      filter:drop-shadow(0 0 12px rgba(34,211,238,.45))}
@@ -21,11 +24,11 @@
   .score{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:6px 12px;text-align:center;min-width:74px}
   .score small{display:block;font-size:10px;letter-spacing:.14em;text-transform:uppercase;opacity:.7;font-weight:700}
   .score b{font-size:20px;line-height:1.1}
-  #wrap{position:relative;width:min(94vw,460px);aspect-ratio:1/1}
-  canvas{width:100%;height:100%;display:block;border-radius:18px;background:#070b1d;
+  #wrap{position:relative;width:min(94vw,460px);width:var(--board);aspect-ratio:1/1;flex:none}
+  canvas{width:100%;height:100%;display:block;border-radius:18px;background:#070b1d;touch-action:none;
          border:1px solid rgba(57,255,156,.35);box-shadow:0 0 0 1px rgba(0,0,0,.4),0 18px 50px rgba(0,0,0,.55),0 0 34px rgba(34,211,238,.22)}
-  .overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
-           text-align:center;padding:20px;border-radius:18px;background:rgba(5,8,20,.72);backdrop-filter:blur(3px)}
+  .overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;justify-content:safe center;gap:12px;
+           text-align:center;padding:20px;border-radius:18px;background:rgba(5,8,20,.72);backdrop-filter:blur(3px);overflow-y:auto}
   .overlay.hidden{display:none}
   .overlay h2{font-size:clamp(28px,8vw,42px);font-weight:900;text-shadow:0 0 22px rgba(57,255,156,.6)}
   .overlay p{opacity:.88;line-height:1.5;font-size:15px;max-width:320px}
@@ -43,7 +46,7 @@
            opacity:0;transition:opacity .45s ease}
   #runHint.show{opacity:.92}
   /* Visual tutorial */
-  #tutorial{z-index:5;background:rgba(5,8,20,.90);backdrop-filter:blur(14px) saturate(.75);-webkit-backdrop-filter:blur(14px) saturate(.75);overflow-y:auto;justify-content:center}
+  #tutorial{z-index:7;background:rgba(5,8,20,.90);backdrop-filter:blur(14px) saturate(.75);-webkit-backdrop-filter:blur(14px) saturate(.75);overflow-y:auto;justify-content:center}
   #tutorial h2{font-size:clamp(24px,7vw,34px)}
   .steps{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;max-width:400px}
   .step{background:rgba(10,16,36,.86);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:10px 8px}
@@ -51,16 +54,18 @@
   .step b{display:block;font-size:14px;margin:3px 0 2px}
   .step p{font-size:12.5px;line-height:1.35;opacity:.88;max-width:none}
   .tutBtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
-  @media (max-width:560px){.bar .iconBtn{padding:8px 11px;font-size:13px}#speedLabel{font-size:12px}}
+  @media (max-width:560px){.bar .iconBtn{padding:13px 11px;font-size:13px}#speedLabel{font-size:12px}}
   @media (max-height:640px),(max-width:380px){
     #tutorial{gap:8px;padding:14px}
     .step{padding:7px 6px}.step .icon{font-size:22px}.step p{font-size:11.5px}
     #tutorial .btn{padding:11px 24px;font-size:16px}
   }
-  .bar{width:min(94vw,460px);display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+  .bar{width:min(94vw,460px);display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;flex-wrap:wrap}
   .hint{font-size:12.5px;opacity:.75}
+  #speedLabel{font-size:12.5px;opacity:.75;font-weight:700}
   .iconBtn{border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.07);color:#fff;border-radius:999px;
-           padding:9px 16px;font-weight:800;cursor:pointer;font-size:14px}
+           padding:13px 16px;font-weight:800;cursor:pointer;font-size:14px}
+  button:focus-visible{outline:3px solid #22d3ee;outline-offset:2px}
   .iconBtn:active{transform:scale(.96)}
   /* On-screen D-pad: shown on touch devices / narrow portrait screens */
   #dpad{display:none;margin-top:14px;grid-template-columns:repeat(3,72px);grid-template-rows:repeat(3,64px);gap:8px;justify-content:center}
@@ -73,6 +78,19 @@
   @media (max-width:560px){#dpad{display:grid}.hint{display:none}}
   @media (max-height:640px){#dpad{grid-template-columns:repeat(3,60px);grid-template-rows:repeat(3,50px)}}
 #paused{z-index:6;background:rgba(5,8,20,.78);backdrop-filter:blur(14px) saturate(.75);-webkit-backdrop-filter:blur(14px) saturate(.75)}
+  /* Fit board + header + bar + D-pad inside short / small viewports instead of clipping */
+  @media (max-width:560px){body{--board:min(94vw,460px,max(190px,calc(100dvh - 370px)))}}
+  @media (max-height:640px){
+    body.touch{--board:min(94vw,460px,max(190px,calc(100dvh - 340px)))}
+  }
+  @media (max-height:640px) and (max-width:560px){
+    body{--board:min(94vw,460px,max(190px,calc(100dvh - 340px)))}
+  }
+  @media (max-height:500px){
+    /* Landscape / very short: swipe or keys steer; the D-pad would push the board off-screen */
+    #dpad{display:none!important}
+    body,body.touch{--board:min(94vw,460px,max(190px,calc(100dvh - 155px)))}
+  }
 </style>
 </head>
 <body>
@@ -85,18 +103,20 @@
 </header>
 
 <div id="wrap">
-  <canvas id="game" width="460" height="460"></canvas>
+  <canvas id="game" width="460" height="460" role="img" aria-label="Neon Snake game board"></canvas>
   <div class="overlay" id="menu">
     <h2>Neon Snake</h2>
-    <p>Eat the glowing orbs to grow. Don't hit the walls or yourself — and it gets faster with every bite.</p>
+    <p>Eat the glowing orbs to grow. Don't hit the walls or yourself — and it gets faster with every bite, up to top speed.</p>
     <button class="btn" id="playBtn">▶ PLAY</button>
     <button class="btnGhost" id="menuHowBtn">❓ How to play</button>
+    <button class="btnGhost" id="menuHubBtn">🏠 MENU</button>
     <p class="hint">Arrows / WASD · Swipe · On-screen buttons</p>
   </div>
   <div class="overlay hidden" id="over">
     <h2>💥 Game Over</h2>
     <p id="overText"></p>
     <button class="btn" id="againBtn">↻ PLAY AGAIN</button>
+    <button class="btnGhost" id="overMenuBtn">🏠 MENU</button>
   </div>
   <div class="overlay hidden" id="paused">
     <h2 data-pause-title>⏸ Paused</h2>
@@ -110,7 +130,7 @@
       <div class="step"><div class="icon">👆🕹️</div><b>Move</b><p>Swipe, tap the D-pad, or use arrow keys / WASD.</p></div>
       <div class="step"><div class="icon">🔴✨</div><b>Eat orbs</b><p>Eat the glowing orbs to grow longer and score.</p></div>
       <div class="step"><div class="icon">🧱🐍</div><b>Don't crash</b><p>Don't hit the walls or your own tail.</p></div>
-      <div class="step"><div class="icon">⚡🚀</div><b>Speed rises</b><p>Every orb makes you a little faster.</p></div>
+      <div class="step"><div class="icon">⚡🚀</div><b>Speed rises</b><p>Every orb makes you a little faster, up to top speed.</p></div>
     </div>
     <div class="tutBtns">
       <button class="btn" id="tutDoneBtn">▶ Got it — Play</button>
@@ -121,9 +141,9 @@
 
 <div class="bar">
   <span class="hint">⬆⬇⬅➡ / WASD move · Space pause</span>
-  <span class="hint" id="speedLabel">Speed ×1.0</span>
+  <span id="speedLabel">Speed ×1.0</span>
   <button class="iconBtn" id="howBtn">❓ How to play</button>
-  <button class="iconBtn" id="pauseBtn">⏸ Pause</button>
+  <button class="iconBtn" id="pauseBtn">▶ Play</button>
 </div>
 
 <div id="dpad" aria-label="Direction buttons">
@@ -139,10 +159,16 @@ const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 const $ = id => document.getElementById(id);
 
+/* Crisp on retina / high-DPI phones: scale the backing store, CSS size is unchanged */
+const DPR = Math.min(window.devicePixelRatio || 1, 2);
+canvas.width = 460 * DPR;
+canvas.height = 460 * DPR;
+
 const GRID = 21;                 // 21 x 21 cells
 const CELL = canvas.width / GRID;
 
-let snake, dir, nextDir, food, score, best, state, stepMs, acc, lastTs;
+let snake, dir, food, score, best, state, stepMs, acc, lastTs;
+let dirQueue = [], newBest = false;
 let tutorialReturn = null, hintTimer = null, hintShownThisRun = false;
 best = 0;
 try { best = parseInt(localStorage.getItem('neonSnakeBest') || '0', 10) || 0; } catch (e) {}
@@ -152,7 +178,8 @@ function reset() {
   const c = Math.floor(GRID / 2);
   snake = [{x:c, y:c}, {x:c-1, y:c}, {x:c-2, y:c}];
   dir = {x:1, y:0};
-  nextDir = {x:1, y:0};
+  dirQueue = [];
+  newBest = false;
   score = 0;
   stepMs = 150;                  // starting speed; shrinks as you eat
   acc = 0;
@@ -161,10 +188,14 @@ function reset() {
 }
 
 function placeFood() {
-  while (true) {
-    const f = { x: Math.floor(Math.random() * GRID), y: Math.floor(Math.random() * GRID) };
-    if (!snake.some(s => s.x === f.x && s.y === f.y)) { food = f; return; }
-  }
+  /* Pick from free cells: no rejection loop (which would spin forever on a full board) */
+  const taken = new Set(snake.map(s => s.y * GRID + s.x));
+  const free = [];
+  for (let i = 0; i < GRID * GRID; i++) if (!taken.has(i)) free.push(i);
+  if (!free.length) return false;   // board completely filled: a win, handled by step()
+  const pick = free[Math.floor(Math.random() * free.length)];
+  food = { x: pick % GRID, y: Math.floor(pick / GRID) };
+  return true;
 }
 
 function updateHud() {
@@ -174,13 +205,17 @@ function updateHud() {
 }
 
 function setDir(x, y) {
-  // Ignore reversing straight back into yourself
-  if (dir.x === -x && dir.y === -y) return;
-  nextDir = {x, y};
+  /* Queue up to two turns so a fast "up then left" inside one tick is not dropped.
+     Each turn is checked against the last queued direction (or current), so a
+     queued pair can never reverse the snake into itself. */
+  const last = dirQueue.length ? dirQueue[dirQueue.length - 1] : dir;
+  if (last.x === -x && last.y === -y) return;   // reversing straight back into yourself
+  if (last.x === x && last.y === y) return;     // already heading / queued that way
+  if (dirQueue.length < 2) dirQueue.push({x, y});
 }
 
 function step() {
-  dir = nextDir;
+  if (dirQueue.length) dir = dirQueue.shift();
   const head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
 
   // Wall collision
@@ -194,8 +229,14 @@ function step() {
   if (eating) {
     score += 10;
     stepMs = Math.max(62, stepMs - 3.2);   // speed up every orb
-    placeFood();
+    if (score > best) {                    // save best immediately, not only at game over
+      best = score;
+      newBest = true;
+      try { localStorage.setItem('neonSnakeBest', String(best)); } catch (e) {}
+    }
+    const placed = placeFood();
     updateHud();
+    if (!placed) return gameOver(true);    // filled the whole board
   } else {
     snake.pop();
   }
@@ -210,7 +251,9 @@ function showRunHintOnce() {
   if (hintShownThisRun) return;
   hintShownThisRun = true;
   const touch = document.body.classList.contains('touch') || ('ontouchstart' in window);
-  $('runHint').textContent = touch ? '👆 Swipe or tap ▲▼◀▶ to steer' : '⌨️ Arrows / WASD to steer · Space to pause';
+  const dpadShown = typeof getComputedStyle === 'function' && getComputedStyle($('dpad')).display !== 'none';
+  $('runHint').textContent = !touch ? '⌨️ Arrows / WASD to steer · Space to pause'
+    : dpadShown ? '👆 Swipe or tap ▲▼◀▶ to steer' : '👆 Swipe to steer';
   $('runHint').classList.add('show');
   clearTimeout(hintTimer);
   hintTimer = setTimeout(hideRunHint, 2400);
@@ -225,6 +268,7 @@ function openTutorial() {
   hideRunHint();
   $('tutDoneBtn').textContent = (state === 'menu') ? '▶ Got it — Play' : '✓ Got it';
   $('tutorial').classList.remove('hidden');
+  try { $('tutDoneBtn').focus({ preventScroll: true }); } catch (e) {}
 }
 function closeTutorial(startGame) {
   if (!isTutorialOpen()) return;
@@ -235,22 +279,28 @@ function closeTutorial(startGame) {
   if (startGame) start();
 }
 
-function gameOver() {
+function gameOver(won) {
   state = 'over';
   hideRunHint();
-  const isBest = score > best;
-  if (isBest) {
+  if (score > best) {
     best = score;
+    newBest = true;
     try { localStorage.setItem('neonSnakeBest', String(best)); } catch (e) {}
   }
-  $('overText').innerHTML = 'Score <b>' + score + '</b>' +
-    (isBest && score > 0 ? ' — new best! 🎉' : ' · Best <b>' + best + '</b>');
+  $('overText').innerHTML = (won ? '🏆 You filled the whole board! ' : '') +
+    'Score <b>' + score + '</b>' +
+    (newBest && score > 0 ? ' — new best! 🎉' : ' · Best <b>' + best + '</b>');
   $('over').classList.remove('hidden');
+  $('pauseBtn').textContent = '▶ Play';
   updateHud();
   draw();
+  try { $('againBtn').focus({ preventScroll: true }); } catch (e) {}
 }
 
 function start() {
+  /* Drop button focus: otherwise Space (pause) re-clicks the focused Play/Resume
+     button on keyup and restarts or un-pauses the game. */
+  if (document.activeElement) document.activeElement.blur();
   reset();
   state = 'playing';
   hintShownThisRun = false;
@@ -264,6 +314,7 @@ function start() {
 
 function togglePause() {
   if (isTutorialOpen()) return;
+  if (document.activeElement) document.activeElement.blur();
   if (state === 'playing') {
     state = 'paused';
     $('paused').classList.remove('hidden');
@@ -376,6 +427,14 @@ window.addEventListener('keydown', e => {
     togglePause();
   }
 });
+/* Space activates a focused button on keyup; keydown above already handled it
+   as pause/start, so stop the keyup from also clicking that button. */
+window.addEventListener('keyup', e => { if (e.key === ' ') e.preventDefault(); });
+
+/* Backgrounding the tab/app pauses a live run instead of letting it die unseen */
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden' && state === 'playing' && !isTutorialOpen()) togglePause();
+});
 
 // Touch swipe anywhere on the board
 let touchStart = null;
@@ -395,6 +454,7 @@ canvas.addEventListener('touchmove', e => {
   touchStart = { x: t.clientX, y: t.clientY };  // allow chained swipes
 }, { passive: false });
 canvas.addEventListener('touchend', () => { touchStart = null; });
+canvas.addEventListener('touchcancel', () => { touchStart = null; });
 
 // On-screen D-pad (portrait phone)
 function bindBtn(id, x, y) {
@@ -416,13 +476,15 @@ bindBtn('btnRight', 1, 0);
 
 $('playBtn').addEventListener('click', start);
 $('againBtn').addEventListener('click', start);
-function goHub(){var p=location.pathname;
+function goHub(){
+ /* APK (file:) returns to the bundled hub; on the web always go to the ArcadeHub
+    games page ('../' would land one level too high when served as a .html file). */
  if(location.protocol==='file:')location.href='index.html';
- else if(p.indexOf('/games/')>=0)location.href='../';
- else if(p.indexOf('snake-game')>=0)location.href='https://coolyash210.github.io/gravity-bloom/games/';
- else location.href='games/';}
+ else location.href='https://coolyash210.github.io/gravity-bloom/games/';}
 $('pauseRestartBtn').addEventListener('click', start);
 $('pauseMenuBtn').addEventListener('click', goHub);
+$('menuHubBtn').addEventListener('click', goHub);
+$('overMenuBtn').addEventListener('click', goHub);
 $('resumeBtn').addEventListener('click', togglePause);
 $('pauseBtn').addEventListener('click', () => {
   if (isTutorialOpen()) return;
@@ -445,9 +507,9 @@ requestAnimationFrame(loop);
 <script>
 /* ArcadeHub playtime tracking */
 (function(){var KEY='arcadeTime_snake',pending=0;
-function active(){try{return typeof state!=='undefined'&&state==='playing';}catch(e){return false;}}
+function active(){try{return typeof state!=='undefined'&&state==='playing'&&!(typeof isTutorialOpen==='function'&&isTutorialOpen());}catch(e){return false;}}
 function flush(){if(pending<=0)return;try{var cur=parseInt(localStorage.getItem(KEY)||'0',10)||0;localStorage.setItem(KEY,String(cur+pending));}catch(e){}pending=0;}
-setInterval(function(){if(document.visibilityState==='visible'&&active()){pending+=5;flush();}},5000);
+setInterval(function(){if(document.visibilityState==='visible'&&active()){pending+=1;if(pending>=5)flush();}},1000);
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')flush();});
 window.addEventListener('beforeunload',flush);window.addEventListener('pagehide',flush);})();
 </script>
